@@ -9,5 +9,20 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./setup.sql:/docker-entrypoint-initdb.d/setup.sql:ro
 
+  api:
+    image: rust:1-trixie
+    working_dir: /app
+    command: cargo run
+    volumes:
+      - .:/app
+      - cargo-registry:/usr/local/cargo/registry
+      - api-target:/app/target
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+    ports:
+      - "8000:8000"
+
 volumes:
   pgdata:
+  cargo-registry:
+  api-target:

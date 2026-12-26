@@ -17,7 +17,7 @@ use sqlx::postgres::PgPoolOptions;
 
 #[tokio::main]
 async fn main() {
-    dotenv().unwrap();
+    dotenv().ok();
 
     let pool = PgPoolOptions::new()
         .max_connections(5)
@@ -32,7 +32,7 @@ async fn main() {
         .route("/question/{id}", get(get_question))
         .with_state(app_state);
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:8000")
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:8000")
         .await
         .unwrap();
 
