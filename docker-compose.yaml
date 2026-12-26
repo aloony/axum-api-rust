@@ -21,6 +21,13 @@ services:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
     ports:
       - "8000:8000"
+    develop:
+      watch:
+        - action: restart
+          path: .
+          ignore:
+            - target/
+            - .git/
 
 volumes:
   pgdata:
