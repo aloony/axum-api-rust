@@ -1,4 +1,3 @@
-use crate::app_state::AppState;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use time::PlainDateTime;

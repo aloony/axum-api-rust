@@ -1,11 +1,7 @@
-mod app_state;
 mod handlers;
 mod models;
 mod utils;
 
-use std::sync::Arc;
-
-use app_state::AppState;
 use axum::{
     Router,
     routing::{delete, get, post},
@@ -25,16 +21,13 @@ async fn main() {
         .await
         .unwrap();
 
-    let app_state = AppState { db: Arc::new(pool) };
-
     let app = Router::new()
         .route("/health", get(get_health))
         .route("/question/{id}", get(get_question))
-        .with_state(app_state);
+        .route("/questions", get(get_questions))
+        .with_state(pool);
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:8000")
-        .await
-        .unwrap();
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await.unwrap();
 
     serve(listener, app).await.unwrap();
 }

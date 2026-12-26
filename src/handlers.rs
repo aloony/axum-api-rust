@@ -1,4 +1,3 @@
-use crate::app_state::AppState;
 use crate::models::Question;
 use crate::utils::error_to_status_code;
 use axum::{
@@ -6,6 +5,7 @@ use axum::{
     extract::{Path, State},
     http::StatusCode,
 };
+use sqlx::PgPool;
 use uuid::Uuid;
 
 pub async fn get_health() -> String {
@@ -13,12 +13,19 @@ pub async fn get_health() -> String {
 }
 
 pub async fn get_question(
-    State(state): State<AppState>,
+    State(db): State<PgPool>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<Question>, StatusCode> {
-    sqlx::query_as::<_, Question>("select * from questions where id = $1")
-        .bind(id)
-        .fetch_one(&*state.db)
+    sqlx::query_as!(Question, "select * from questions where id = $1", id)
+        .fetch_one(&db)
+        .await
+        .map(Json)
+        .map_err(error_to_status_code)
+}
+
+pub async fn get_questions(State(db): State<PgPool>) -> Result<Json<Vec<Question>>, StatusCode> {
+    sqlx::query_as!(Question, "select * from questions")
+        .fetch_all(&db)
         .await
         .map(Json)
         .map_err(error_to_status_code)
