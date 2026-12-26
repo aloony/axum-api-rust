@@ -1,0 +1,25 @@
+use crate::app_state::AppState;
+use crate::models::Question;
+use crate::utils::error_to_status_code;
+use axum::{
+    Json,
+    extract::{Path, State},
+    http::StatusCode,
+};
+use uuid::Uuid;
+
+pub async fn get_health() -> String {
+    "Healthy, all is good".to_string()
+}
+
+pub async fn get_question(
+    State(state): State<AppState>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<Question>, StatusCode> {
+    sqlx::query_as::<_, Question>("select * from questions where id = $1")
+        .bind(id)
+        .fetch_one(&*state.db)
+        .await
+        .map(Json)
+        .map_err(error_to_status_code)
+}
