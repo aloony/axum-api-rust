@@ -1,5 +1,6 @@
 mod handlers;
 mod models;
+mod serializers;
 mod utils;
 
 use axum::{
@@ -23,9 +24,10 @@ async fn main() {
 
     let app = Router::new()
         .route("/health", get(get_health))
-        .route("/question/{id}", get(get_question))
+        .route("/questions", post(create_question))
+        .route("/questions/{id}", get(get_question))
         .route("/questions", get(get_questions))
-        .route("/question/{id}", delete(delete_question))
+        .route("/questions/{id}", delete(delete_question))
         .with_state(pool);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await.unwrap();
