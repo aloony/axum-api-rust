@@ -30,3 +30,15 @@ pub async fn get_questions(State(db): State<PgPool>) -> Result<Json<Vec<Question
         .map(Json)
         .map_err(error_to_status_code)
 }
+
+pub async fn delete_question(
+    State(db): State<PgPool>,
+    Path(id): Path<Uuid>,
+) -> Result<(), StatusCode> {
+    sqlx::query("delete from questions where id=$1")
+        .bind(id)
+        .execute(&db)
+        .await
+        .map(|_| ())
+        .map_err(error_to_status_code)
+}

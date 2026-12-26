@@ -25,6 +25,7 @@ async fn main() {
         .route("/health", get(get_health))
         .route("/question/{id}", get(get_question))
         .route("/questions", get(get_questions))
+        .route("/question/{id}", delete(delete_question))
         .with_state(pool);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await.unwrap();
