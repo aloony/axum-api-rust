@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+
+  api:
+    image: rust:1-trixie
+    working_dir: /app
+    command: cargo run
+    volumes:
+      - .:/app
+      - cargo-registry:/usr/local/cargo/registry
+      - api-target:/app/target
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+    ports:
+      - "8000:8000"
+    develop:
+      watch:
+        - action: restart
+          path: .
+          ignore:
+            - target/
+            - .git/
+
+volumes:
+  pgdata:
+  cargo-registry:
+  api-target:
