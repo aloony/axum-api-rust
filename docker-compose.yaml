@@ -7,7 +7,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./setup.sql:/docker-entrypoint-initdb.d/setup.sql:ro
+      - ./migrations:/docker-entrypoint-initdb.d:ro
 
   api:
     image: rust:1-trixie

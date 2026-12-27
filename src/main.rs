@@ -1,16 +1,28 @@
 mod handlers;
 mod models;
 mod serializers;
+#[cfg(test)]
+mod tests;
 mod utils;
 
 use axum::{
     Router,
-    routing::{delete, get, post},
+    routing::{get, post},
     serve,
 };
 use dotenvy::dotenv;
 use handlers::*;
-use sqlx::postgres::PgPoolOptions;
+use sqlx::{PgPool, postgres::PgPoolOptions};
+
+pub fn app(pool: PgPool) -> Router {
+    Router::new()
+        .route("/health", get(get_health))
+        .route("/questions", post(create_question).get(get_questions))
+        .route("/questions/{id}", get(get_question).delete(delete_question))
+        .route("/answers", post(create_answer).get(get_answers))
+        .route("/answers/{id}", get(get_answer).delete(delete_answer))
+        .with_state(pool)
+}
 
 #[tokio::main]
 async fn main() {
@@ -22,19 +34,7 @@ async fn main() {
         .await
         .unwrap();
 
-    let app = Router::new()
-        .route("/health", get(get_health))
-        .route("/questions", post(create_question))
-        .route("/questions/{id}", get(get_question))
-        .route("/questions", get(get_questions))
-        .route("/questions/{id}", delete(delete_question))
-        .route("/answers", post(create_answer))
-        .route("/answers/{id}", get(get_answer))
-        .route("/answers", get(get_answers))
-        .route("/answers/{id}", delete(delete_answer))
-        .with_state(pool);
-
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await.unwrap();
 
-    serve(listener, app).await.unwrap();
+    serve(listener, app(pool)).await.unwrap();
 }
