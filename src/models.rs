@@ -10,3 +10,11 @@ pub struct Question {
     pub description: String,
     pub created_at: PlainDateTime,
 }
+
+#[derive(FromRow, Serialize, Deserialize)]
+pub struct Answer {
+    pub id: Uuid,
+    pub question_id: Uuid,
+    pub content: String,
+    pub created_at: PlainDateTime,
+}
